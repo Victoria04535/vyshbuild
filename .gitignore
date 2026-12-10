@@ -1,0 +1,29 @@
+# Go binaries
+*.exe
+*.test
+/bin/
+
+# Test coverage
+coverage.out
+
+# Local data
+/data/
+
+# Environment variables
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+
+# Demo files
+/example.go
+/empty.txt
