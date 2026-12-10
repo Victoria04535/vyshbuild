@@ -1,0 +1,189 @@
+{
+  "info": {
+    "name": "ВышBuild",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "assignment_id",
+      "value": "hw-1"
+    },
+    {
+      "key": "submission_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Отправить непустой файл",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const report = pm.response.json();",
+              "pm.test(\"Build status: success\", () => pm.expect(report.status).to.eql(\"success\"));",
+              "pm.test(\"Success flag\", () => pm.expect(report.success).to.eql(true));",
+              "pm.collectionVariables.set(\"submission_id\", report.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student_id",
+              "value": "student-1",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment_id}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": "{{base_url}}/submissions"
+      }
+    },
+    {
+      "name": "2. Получить отчёт",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Submission ID\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"submission_id\")));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/reports/{{submission_id}}"
+      }
+    },
+    {
+      "name": "3. Скачать артефакт",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Original file\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/octet-stream\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/artifacts/{{submission_id}}"
+      }
+    },
+    {
+      "name": "4. Отправить пустой файл",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const report = pm.response.json();",
+              "pm.test(\"Build status: failed\", () => pm.expect(report.status).to.eql(\"failed\"));",
+              "pm.test(\"Success flag\", () => pm.expect(report.success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student_id",
+              "value": "student-2",
+              "type": "text"
+            },
+            {
+              "key": "assignment_id",
+              "value": "{{assignment_id}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": "{{base_url}}/submissions"
+      }
+    },
+    {
+      "name": "5. Получить сводку по заданию",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const summary = pm.response.json();",
+              "pm.test(\"All submissions counted\", () => pm.expect(summary.total).to.eql(summary.reports.length));",
+              "pm.test(\"Statuses counted\", () => pm.expect(summary.total).to.eql(summary.successful + summary.failed + summary.not_analyzed));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/assignments/{{assignment_id}}/reports"
+      }
+    },
+    {
+      "name": "6. Визуализировать отчёт",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/reports/{{submission_id}}/view"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"HTML report\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/html\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
